@@ -173,7 +173,8 @@ button.handset svg { pointer-events: visiblePainted; }
 .js .panels article:not(.on) { display: none; }
 .js .panels article.on { animation: rise .45s cubic-bezier(.2, .7, .2, 1); }
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
-html:not(.js) :is(.scene, .pad, .hear, .bars, .lane canvas) { display: none; }
+html:not(.js) :is(.scene, .pad, .hear, .bars, .keyb, .lane canvas) { display: none; }
+html:not(.js) .trio { margin-top: clamp(28px, 4vw, 56px); }
 html:not(.js) .ivr { grid-template-columns: minmax(0, 1fr); }
 
 /* experience */
