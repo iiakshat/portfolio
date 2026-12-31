@@ -48,6 +48,7 @@ export class Stage {
   }
   paint(t, dt) {
     if (!this.w) return;
+    if (still) t = 7;                  // with reduced motion every drawing is one frozen moment
     const { ctx, w, h, r } = this;
     if (this.pen) { ctx.clear(w, h, r); return this.draw(ctx, w, h, t, dt); }
     ctx.setTransform(1, 0, 0, 1, 0, 0);

@@ -187,7 +187,10 @@ if (!still) {
     lane.stage.keep = true;
     return lane;
   });
-  const run = (lane, delay = 0) => { lane.start = performance.now() / 1000 + delay; lane.stage.kick(); };
+  const run = (lane, delay = 0) => {
+    if (still) return;                              // already drawn in full, so only the sound plays
+    lane.start = performance.now() / 1000 + delay; lane.stage.kick();
+  };
   if (!still) once($('.lanes'), () => lanes.forEach(l => run(l)), 0.6);
   $('.hear').addEventListener('click', () => {
     let at = 0.1;
@@ -227,13 +230,16 @@ if (!still) {
   const io = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting || e.boundingClientRect.top < 0) { io.unobserve(e.target); speak(rows.find(r => r.el === e.target)); }
   }), { rootMargin: '0px 0px -34% 0px', threshold: 0.3 });
-  rows.forEach(r => io.observe(r.el));
+  if (still) rows.forEach(r => { speak(r); r.level = 1; });       // the whole call is there from the start
+  else rows.forEach(r => io.observe(r.el));
 
   new Stage($('canvas', box), (ctx, w, h, t, dt) => {
     const view = box.getBoundingClientRect().top, cx = w / 2, reach = Math.min(w * 0.36, 58), thick = w > 80 ? 7 : 5;
     for (const r of rows) {
-      if (still) r.level = r.goal; else r.level += (r.goal - r.level) * Math.min(1, dt * 7);
-      if (view + r.top + r.tall < -60 || view + r.top > innerHeight + 60) continue;
+      if (!still) {
+        r.level += (r.goal - r.level) * Math.min(1, dt * 7);
+        if (view + r.top + r.tall < -60 || view + r.top > innerHeight + 60) continue;
+      }
       const a = r.top, b = r.top + r.tall, colour = r.kind === 'agent' || r.kind === 'work' ? RED : INK;
       if (r.kind === 'work') {                     // coils while it works, then speaks
         const rad = reach * 0.5 * smooth(r.level * 1.6);
